@@ -33,3 +33,4 @@ __pycache__/
 # IDE
 .vscode/
 .idea/
+pcb-classifier-training.log
