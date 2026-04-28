@@ -1,0 +1,122 @@
+{
+  "resnet50": {
+    "matrix": [
+      [
+        81,
+        15,
+        4
+      ],
+      [
+        8,
+        82,
+        10
+      ],
+      [
+        0,
+        21,
+        79
+      ]
+    ],
+    "categories": [
+      "Conductor_Anomaly",
+      "Particulate",
+      "Physical_Damage"
+    ]
+  },
+  "vgg16": {
+    "matrix": [
+      [
+        83,
+        1,
+        16
+      ],
+      [
+        9,
+        62,
+        29
+      ],
+      [
+        4,
+        2,
+        94
+      ]
+    ],
+    "categories": [
+      "Conductor_Anomaly",
+      "Particulate",
+      "Physical_Damage"
+    ]
+  },
+  "efficientnet_b0": {
+    "matrix": [
+      [
+        81,
+        14,
+        5
+      ],
+      [
+        7,
+        86,
+        7
+      ],
+      [
+        5,
+        20,
+        75
+      ]
+    ],
+    "categories": [
+      "Conductor_Anomaly",
+      "Particulate",
+      "Physical_Damage"
+    ]
+  },
+  "mobilenet_v3_small": {
+    "matrix": [
+      [
+        75,
+        5,
+        20
+      ],
+      [
+        7,
+        63,
+        30
+      ],
+      [
+        10,
+        3,
+        87
+      ]
+    ],
+    "categories": [
+      "Conductor_Anomaly",
+      "Particulate",
+      "Physical_Damage"
+    ]
+  },
+  "vit_b_16": {
+    "matrix": [
+      [
+        85,
+        14,
+        1
+      ],
+      [
+        7,
+        84,
+        9
+      ],
+      [
+        7,
+        19,
+        74
+      ]
+    ],
+    "categories": [
+      "Conductor_Anomaly",
+      "Particulate",
+      "Physical_Damage"
+    ]
+  }
+}

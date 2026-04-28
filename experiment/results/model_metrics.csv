@@ -1,0 +1,6 @@
+model,display,accuracy,macro_f1,macro_precision,macro_recall,Conductor_Anomaly_f1,Particulate_f1,Physical_Damage_f1,Conductor_Anomaly_precision,Particulate_precision,Physical_Damage_precision,Conductor_Anomaly_recall,Particulate_recall,Physical_Damage_recall,avg_inference_ms,params_M
+resnet50,ResNet-50,80.67,80.94,81.82,80.67,85.71,75.23,81.87,91.01,69.49,84.95,81.00,82.00,79.00,35.7,23.5
+vgg16,VGG-16,79.67,79.50,83.16,79.67,84.69,75.15,78.66,86.46,95.38,67.63,83.00,62.00,94.00,98.3,134.3
+efficientnet_b0,EfficientNet-B0,80.67,80.78,81.66,80.67,83.94,78.18,80.21,87.10,71.67,86.21,81.00,86.00,75.00,149.6,4.0
+mobilenet_v3_small,MobileNetV3-Small,75.00,75.08,77.92,75.00,78.13,73.68,73.42,81.52,88.73,63.50,75.00,63.00,87.00,51.6,1.5
+vit_b_16,ViT-B/16,81.00,81.09,81.92,81.00,85.43,77.42,80.43,85.86,71.79,88.10,85.00,84.00,74.00,96.3,85.8

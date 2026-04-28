@@ -1,0 +1,23 @@
+============================================================
+  Vision AI Baseline — Results Summary
+  Model: gpt-4o
+============================================================
+
+  Overall Accuracy: 140/300 = 46.7%
+
+  Category                Correct    Total   Accuracy
+  ------------------------------------------------
+  Particulate                  69      100      69.0%
+  Physical_Damage              19      100      19.0%
+  Conductor_Anomaly            52      100      52.0%
+
+  Confusion Matrix (rows=true, cols=predicted):
+                          Particulat  Physical_D  Conductor_
+  ------------------------------------------------------------
+  Particulate                     69          11          20
+  Physical_Damage                 42          19          39
+  Conductor_Anomaly               30          18          52
+
+  Decision Gate:
+  FAIL (46.7% < 70%) — Fine-tuned models required
+============================================================

@@ -1,0 +1,35 @@
+# Large datasets — too big for GitHub
+experiment/dataset/
+DsPCBSD+/
+VOC_PCB/
+PCB AOI/
+PCB AOI */
+*.zip
+*.tar.gz
+
+# Claude Code internal files
+.claude/
+
+# Model checkpoints — 90MB each, use Kaggle to retrain
+models/*/best.pt
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+
+# macOS
+.DS_Store
+.AppleDouble
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/

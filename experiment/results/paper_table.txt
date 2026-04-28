@@ -1,0 +1,18 @@
+\begin{table}[h]
+\centering
+\caption{PCB Defect Classification Results (300-image evaluation set)}
+\label{tab:results}
+\begin{tabular}{lrrrrrr}
+\hline
+\textbf{Model} & \textbf{Acc.} & \textbf{F1} & \textbf{Params} & \textbf{ms/img} & \textbf{Cond.An.} & \textbf{Phys.Dmg} \\
+\hline
+\textit{GPT-4o (few-shot)} & 46.7\% & -- & $\sim$1.8T & $\sim$8000 & 52.0\% & 19.0\% \\
+\hline
+ViT-B/16 & 81.0\% & 81.1\% & 85.8M & 96 & 85.0\% & 74.0\% \\
+ResNet-50 & 80.7\% & 80.9\% & 23.5M & 36 & 81.0\% & 79.0\% \\
+EfficientNet-B0 & 80.7\% & 80.8\% & 4.0M & 150 & 81.0\% & 75.0\% \\
+VGG-16 & 79.7\% & 79.5\% & 134.3M & 98 & 83.0\% & 94.0\% \\
+MobileNetV3-S & 75.0\% & 75.1\% & 1.5M & 52 & 75.0\% & 87.0\% \\
+\hline
+\end{tabular}
+\end{table}

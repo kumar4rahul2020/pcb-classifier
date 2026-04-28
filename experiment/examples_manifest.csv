@@ -1,0 +1,16 @@
+example_path,category,original_label,source,sharpness_score
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Particulate/example_01_dspcp_S_10106410.jpg,Particulate,8,DsPCBSD+,1160.47
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Particulate/example_02_voc_light_12_spur_07_4_600.jpg,Particulate,spur,VOC_PCB,993.05
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Particulate/example_03_voc_light_12_spurious_copper_05_3_600.jpg,Particulate,spurious_copper,VOC_PCB,992.68
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Particulate/example_04_dspcp_Y_001618.jpg,Particulate,9,DsPCBSD+,657.94
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Particulate/example_05_voc_light_12_spurious_copper_09_3_600.jpg,Particulate,spurious_copper,VOC_PCB,992.32
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Physical_Damage/example_01_dspcp_S_10046330.jpg,Physical_Damage,5,DsPCBSD+,2028.18
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Physical_Damage/example_02_voc_light_12_missing_hole_09_4_600.jpg,Physical_Damage,missing_hole,VOC_PCB,992.08
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Physical_Damage/example_03_voc_light_12_mouse_bite_09_4_600.jpg,Physical_Damage,mouse_bite,VOC_PCB,991.61
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Physical_Damage/example_04_aoi_20170105-SPI-AOI-2.jpeg,Physical_Damage,Bad_qiaojiao,PCB-AoI,480.57
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Physical_Damage/example_05_dspcp_S_11918720.jpg,Physical_Damage,5,DsPCBSD+,1258.93
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Conductor_Anomaly/example_01_dspcp_1371_data.jpg,Conductor_Anomaly,1,DsPCBSD+,1694.18
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Conductor_Anomaly/example_02_dspcp_S_11757797.jpg,Conductor_Anomaly,6,DsPCBSD+,1366.79
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Conductor_Anomaly/example_03_dspcp_E_003409.jpg,Conductor_Anomaly,4,DsPCBSD+,1234.13
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Conductor_Anomaly/example_04_dspcp_S_12368470.jpg,Conductor_Anomaly,2,DsPCBSD+,1211.82
+/Users/rahul/Desktop/PCB Classifier/experiment/examples/Conductor_Anomaly/example_05_voc_light_12_short_09_3_600.jpg,Conductor_Anomaly,short,VOC_PCB,991.58

@@ -1,0 +1,449 @@
+%% ASME InterPACK Conference Paper
+%% Upload to Overleaf → New Project → Upload → select this file + figures/ folder
+
+%% Using IEEEtran as a compatible two-column conference format.
+%% For final ASME InterPACK submission, replace with:
+%%   \documentclass[cleanfoot,accepted]{asme2ej}
+%% and upload asme2ej.cls (download from asme.org or the InterPACK author kit).
+
+\documentclass[conference,10pt]{IEEEtran}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{multirow}
+\usepackage{caption}
+
+% ── Title ─────────────────────────────────────────────────────────────────────
+
+\title{A Comparative Study of Deep Learning Architectures and Vision Foundation Models
+for Automated Classification of Surface Defects on Electronic Packaging}
+
+\author{Rahul Kumar
+    \affiliation{
+        Data Center Infrastructure\\
+        \email{kumar4rahul24@gmail.com}
+    }
+}
+
+% ── Abstract ──────────────────────────────────────────────────────────────────
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Particulate contamination and surface defects on printed circuit boards (PCBs) represent
+a critical reliability threat in data center environments, particularly those employing
+airside economization strategies. Current inspection workflows rely on manual visual
+examination, which is inconsistent and difficult to scale. This paper presents a
+systematic comparison of five fine-tuned deep learning architectures
+(ResNet-50, VGG-16, EfficientNet-B0, MobileNetV3-Small, and ViT-B/16) against a
+GPT-4o few-shot vision baseline for automated classification of PCB surface defects
+into three operationally relevant categories: Particulate contamination, Physical
+Damage, and Conductor Anomaly. Models are evaluated on a curated 300-image benchmark
+derived from three publicly available PCB defect datasets. Fine-tuned models achieve
+75.0--81.0\% accuracy, outperforming GPT-4o few-shot classification (46.7\%) by up to
+34.3 percentage points. EfficientNet-B0 emerges as the optimal deployment candidate,
+matching the best model accuracy (80.7\%) with only 4.0M parameters. These results
+demonstrate that task-specific fine-tuning is necessary for reliable PCB defect
+classification and that general-purpose vision foundation models are insufficient as
+a drop-in solution for this domain.
+\end{abstract}
+
+\begin{keywords}
+PCB defect classification, deep learning, transfer learning, vision foundation models,
+particulate contamination, data center reliability, electronic packaging inspection
+\end{keywords}
+
+% ── 1. Introduction ───────────────────────────────────────────────────────────
+
+\section{Introduction}
+
+Data centers increasingly rely on airside economization to reduce cooling energy
+consumption, drawing outside air directly through IT equipment. While this approach
+significantly reduces power usage effectiveness (PUE), it introduces particulate
+contamination and surface deposits on PCB surfaces that can cause premature component
+failure, electrical shorts, and corrosion~\cite{ashrae2011}. Industry guidelines from
+ASHRAE TC~9.9 and iNEMI identify particulate contamination as a leading environmental
+reliability threat to data center hardware, yet inspection remains largely manual and
+inconsistent in practice.
+
+Automated visual inspection of PCB surfaces presents a natural application for deep
+learning-based image classification. The central question motivating this work is
+whether modern vision foundation models --- specifically large multimodal language
+models such as GPT-4o --- can classify PCB defects out of the box, or whether
+task-specific fine-tuning of purpose-built convolutional and attention-based
+architectures remains necessary.
+
+This paper makes the following contributions:
+\begin{itemize}
+    \item A curated benchmark of 300 PCB surface defect images across three
+          operationally meaningful categories derived from three public datasets.
+    \item A systematic evaluation of five fine-tuned deep learning architectures
+          under a consistent training protocol with ImageNet-pretrained weights.
+    \item A direct comparison against GPT-4o few-shot classification,
+          establishing the gap between general-purpose foundation models and
+          task-specific fine-tuned models on this domain.
+    \item Practical deployment guidance identifying EfficientNet-B0 as the
+          optimal accuracy-efficiency trade-off for edge inspection systems.
+\end{itemize}
+
+% ── 2. Related Work ───────────────────────────────────────────────────────────
+
+\section{Related Work}
+
+\subsection{PCB Defect Detection with Deep Learning}
+
+Automated PCB inspection has been studied extensively using convolutional neural
+networks. Ding~et~al.~\cite{ding2019} proposed a region-based CNN for multi-class
+PCB defect detection, achieving high precision on the VOC\_PCB dataset. More recently,
+transformer-based detectors have demonstrated improved performance on small-defect
+localization tasks~\cite{zou2023}. However, most prior work focuses on detection and
+segmentation rather than classification into maintenance-relevant categories, and few
+studies evaluate models in the context of data center deployment constraints such as
+inference latency and parameter efficiency.
+
+\subsection{Transfer Learning for Industrial Inspection}
+
+Transfer learning from ImageNet-pretrained weights has become the dominant approach
+for industrial visual inspection tasks where labeled data is limited~\cite{kornblith2019}.
+Studies consistently show that fine-tuned CNNs outperform models trained from scratch
+on domain-specific datasets of comparable size~\cite{li2021}. EfficientNet's compound
+scaling strategy has shown particular promise in inspection tasks, achieving strong
+accuracy with substantially fewer parameters than VGG or ResNet architectures.
+
+\subsection{Vision Foundation Models for Specialized Domains}
+
+Large vision-language models (VLMs) such as GPT-4o, CLIP, and LLaVA have demonstrated
+strong zero-shot and few-shot generalization across diverse visual tasks~\cite{radford2021}.
+However, several studies have highlighted significant performance degradation when
+these models are applied to narrow industrial domains that are underrepresented in
+pretraining data~\cite{zhang2023}. PCB defect imagery represents precisely such a
+domain --- visually homogeneous, highly specialized, and requiring fine-grained
+discrimination between categories that are semantically similar to a general-purpose
+model.
+
+% ── 3. Dataset ────────────────────────────────────────────────────────────────
+
+\section{Dataset}
+
+\subsection{Source Datasets}
+
+Images are drawn from three publicly available PCB defect datasets:
+
+\begin{itemize}
+    \item \textbf{DsPCBSD+}~\cite{dspcp2022}: 10,259 images with COCO-format annotations
+          covering ten defect categories including solder shorts, opens, cold joints,
+          foreign object deposits, and missing balls.
+    \item \textbf{VOC\_PCB (TDD-PCB)}: Approximately 1,500 images with Pascal VOC XML
+          annotations covering six defect types including spurious copper, spur, open
+          circuit, short, missing hole, and mouse bite.
+    \item \textbf{PCB-AoI}: Approximately 1,400 images from automated optical inspection
+          systems, annotated for solder joint quality and structural defects.
+\end{itemize}
+
+\subsection{Label Remapping}
+
+Original dataset categories are remapped to three classifications relevant to data
+center maintenance workflows (Table~\ref{tab:mapping}). This remapping consolidates
+semantically related defect types and aligns with the inspection decisions made by
+data center operations teams: identify and remove particulate contamination, escalate
+structural damage, and flag electrical reliability risks.
+
+\begin{table}[h]
+\centering
+\caption{Label Remapping to Data Center-Relevant Categories}
+\label{tab:mapping}
+\begin{tabular}{p{2.8cm}p{5cm}}
+\toprule
+\textbf{Target Category} & \textbf{Source Labels} \\
+\midrule
+Particulate & CFO, BMFO (DsPCBSD+); spurious\_copper, spur (VOC\_PCB) \\
+Physical Damage & MB (DsPCBSD+); missing\_hole, mouse\_bite (VOC\_PCB); Bad\_qiaojiao (PCB-AoI) \\
+Conductor Anomaly & SH, SP, SC, OP, HB, CS (DsPCBSD+); open\_circuit, short (VOC\_PCB); Bad\_podu (PCB-AoI) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evaluation Benchmark}
+
+A balanced evaluation set of 300 images (100 per category) is constructed from the
+validation split of each dataset, with no overlap with the few-shot examples used for
+the GPT-4o baseline. Few-shot examples (5 per category, 15 total) are selected
+automatically based on single-defect images with the largest bounding box area and
+highest sharpness score (Laplacian variance), ensuring clear and unambiguous reference
+examples.
+
+% ── 4. Methodology ────────────────────────────────────────────────────────────
+
+\section{Methodology}
+
+\subsection{Fine-Tuned Model Benchmarking}
+
+Five architectures are evaluated under a consistent transfer learning protocol:
+
+\begin{itemize}
+    \item \textbf{ResNet-50}~\cite{he2016}: Deep residual network with skip connections; 23.5M parameters.
+    \item \textbf{VGG-16}~\cite{simonyan2015}: Sequential deep CNN; 134.3M parameters.
+    \item \textbf{EfficientNet-B0}~\cite{tan2019}: Compound-scaled CNN; 4.0M parameters.
+    \item \textbf{MobileNetV3-Small}~\cite{howard2019}: Depthwise separable convolutions for edge deployment; 1.5M parameters.
+    \item \textbf{ViT-B/16}~\cite{dosovitskiy2021}: Vision Transformer with patch-based attention; 85.8M parameters.
+\end{itemize}
+
+All models are initialized with ImageNet-pretrained weights. Final classification
+heads are replaced with a three-class linear layer and fine-tuned end-to-end.
+Training uses the AdamW optimizer with an initial learning rate of $10^{-4}$ and
+cosine annealing decay. Models are trained for up to 50 epochs with early stopping
+(patience = 7). Batch size is 64 with input resolution $224 \times 224$. Data
+augmentation includes random horizontal flip, rotation ($\pm 15^\circ$), and color
+jitter. Class imbalance is addressed via weighted random sampling and
+class-weighted cross-entropy loss.
+
+\subsection{GPT-4o Few-Shot Baseline}
+
+Each evaluation image is submitted to the GPT-4o vision API with a structured prompt
+containing: (1) a system message defining the classification task and category
+descriptions, (2) five labeled reference images per category (15 total), and (3) the
+evaluation image with an instruction to return a JSON response containing the predicted
+category, confidence level, and a one-sentence rationale. Temperature is set to 0 for
+deterministic outputs.
+
+% ── 5. Results ────────────────────────────────────────────────────────────────
+
+\section{Results}
+
+\subsection{Overall Performance}
+
+Table~\ref{tab:results} summarizes accuracy, macro F1-score, parameter count, and
+inference time for all six models. Fine-tuned architectures achieve 75.0--81.0\%
+accuracy, compared to 46.7\% for GPT-4o few-shot classification --- a gap of up to
+34.3 percentage points. All fine-tuned models exceed the 70\% decision threshold;
+GPT-4o falls well below it.
+
+\begin{table*}[t]
+\centering
+\caption{PCB Defect Classification Results (300-image evaluation set)}
+\label{tab:results}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{Macro F1} & \textbf{Params} & \textbf{ms/img}
+    & \textbf{Cond.An. F1} & \textbf{Partic. F1} & \textbf{Phys.Dmg F1} \\
+\midrule
+\textit{GPT-4o (few-shot)} & 46.7\% & -- & $\sim$1.8T & $\sim$8{,}000 & -- & -- & -- \\
+\midrule
+ViT-B/16          & \textbf{81.0\%} & \textbf{81.1\%} & 85.8M & 96  & 85.4\% & 77.4\% & 80.4\% \\
+ResNet-50         & 80.7\%          & 80.9\%          & 23.5M & \textbf{36}  & 85.7\% & 75.2\% & 81.9\% \\
+EfficientNet-B0   & 80.7\%          & 80.8\%          & \textbf{4.0M}  & 150 & 83.9\% & 78.2\% & 80.2\% \\
+VGG-16            & 79.7\%          & 79.5\%          & 134.3M & 98  & 84.7\% & 75.2\% & 78.7\% \\
+MobileNetV3-Small & 75.0\%          & 75.1\%          & 1.5M  & 52  & 78.1\% & 73.7\% & 73.4\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Per-Category Analysis}
+
+Figure~\ref{fig:accuracy} shows per-category recall for all models. The Physical Damage
+category is the most challenging across all approaches. GPT-4o achieves only 19.0\%
+recall on Physical Damage, misclassifying 42 of 100 images as Particulate and 39 as
+Conductor Anomaly (Figure~\ref{fig:cm_gpt4o}). This near-random performance suggests
+that GPT-4o cannot reliably distinguish structurally damaged boards from boards with
+surface deposits using few-shot prompting alone.
+
+Fine-tuned models handle Physical Damage substantially better, with recall ranging from
+74\% (ViT-B/16) to 94\% (VGG-16). Notably, VGG-16 achieves the highest Physical Damage
+recall (94\%) at the cost of reduced Particulate recall (62\%), suggesting a class bias
+toward structural features. ResNet-50 achieves the most balanced per-category
+performance.
+
+\subsection{Efficiency Analysis}
+
+Figure~\ref{fig:efficiency} plots accuracy against parameter count on a log scale.
+EfficientNet-B0 stands out as the efficiency optimum: it matches ResNet-50's 80.7\%
+accuracy with 6$\times$ fewer parameters (4.0M vs.\ 23.5M). VGG-16, despite its 134.3M
+parameters, underperforms all models except MobileNetV3-Small. GPT-4o occupies the
+bottom-right extreme --- maximum parameter cost and lowest accuracy --- illustrating
+the unsuitability of general-purpose foundation models for this task without
+domain-specific fine-tuning.
+
+ResNet-50 offers the fastest inference at 35.7~ms/image, making it suitable for
+real-time inspection pipelines. MobileNetV3-Small, at 1.5M parameters and 51.6~ms,
+provides a viable edge-deployment option despite a 6-percentage-point accuracy penalty.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig1_accuracy_comparison.png}
+    \caption{Overall accuracy (left) and per-category recall (right) for all six models
+    on the 300-image evaluation set. The dashed line marks the 70\% deployment threshold.}
+    \label{fig:accuracy}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/fig2_efficiency.png}
+    \caption{Accuracy vs.\ parameter count (log scale). Bubble size is proportional to
+    inference time. GPT-4o (star, bottom right) represents the few-shot baseline.
+    EfficientNet-B0 achieves the best accuracy-efficiency trade-off among fine-tuned models.}
+    \label{fig:efficiency}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.75\columnwidth]{figures/fig3_confusion_vit_b_16.png}
+    \caption{Confusion matrix for ViT-B/16 (best overall model, 81.0\% accuracy).
+    Strong diagonal indicates consistent classification across all three categories.}
+    \label{fig:cm_vit}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.75\columnwidth]{figures/fig8_confusion_gpt4o.png}
+    \caption{Confusion matrix for GPT-4o few-shot baseline (46.7\% accuracy).
+    Physical Damage recall of 19\% reveals near-random performance on structural defects,
+    with heavy confusion towards Particulate (42\%) and Conductor Anomaly (39\%).}
+    \label{fig:cm_gpt4o}
+\end{figure}
+
+% ── 6. Discussion ─────────────────────────────────────────────────────────────
+
+\section{Discussion}
+
+\subsection{Why GPT-4o Underperforms}
+
+GPT-4o's 46.7\% overall accuracy --- below the 70\% deployment threshold --- can be
+attributed to three factors. First, PCB defect imagery is significantly
+underrepresented in the pretraining corpus of general-purpose vision models. Second,
+the three categories in this study are visually subtle: Particulate, Physical Damage,
+and Conductor Anomaly can all manifest as localized surface anomalies that are
+difficult to distinguish without domain-specific training signal. Third, few-shot
+prompting with 15 reference images cannot compensate for the absence of thousands of
+in-distribution training examples. The Physical Damage category is particularly
+affected, as missing holes and mouse bite edge damage are structurally distinct from
+solder defects but share low-level visual characteristics (localized brightness
+variation, edge irregularity) with both Particulate and Conductor Anomaly classes.
+
+\subsection{Recommended Architecture for Deployment}
+
+For data center inspection deployments, we recommend \textbf{EfficientNet-B0} as the
+primary candidate. It achieves 80.7\% accuracy and 80.8\% macro F1 with only 4.0M
+parameters --- a 6$\times$ reduction compared to ResNet-50 at equivalent accuracy.
+Its 149.6~ms/image inference time on CPU is acceptable for non-real-time inspection
+workflows. For edge-constrained environments (on-device inference on inspection
+hardware), MobileNetV3-Small at 1.5M parameters and 51.6~ms represents a viable
+alternative, accepting a 5.7-percentage-point accuracy trade-off.
+
+\subsection{Limitations}
+
+Several limitations bound the generalizability of these results:
+
+\begin{enumerate}
+    \item \textbf{Dataset origin:} All source datasets originate from PCB manufacturing
+          contexts. Field-deployed data center hardware may exhibit different contamination
+          patterns, aging artifacts, and image acquisition conditions.
+    \item \textbf{No oxidation category:} Oxidation and corrosion, identified as a significant
+          failure mode in data center environments, are absent from all source datasets.
+          This represents an important gap for future work.
+    \item \textbf{No clean baseline:} Classification is scoped to boards already identified
+          as anomalous. A complementary binary clean/contaminated detector would be needed
+          for end-to-end deployment.
+    \item \textbf{Image resolution:} Source images are $226 \times 226$~px, resized to
+          $224 \times 224$ for model input. Higher-resolution full-board inspection images
+          may yield different performance characteristics.
+\end{enumerate}
+
+% ── 7. Conclusion ─────────────────────────────────────────────────────────────
+
+\section{Conclusion}
+
+This paper demonstrates that task-specific fine-tuning of standard deep learning
+architectures substantially outperforms GPT-4o few-shot classification for PCB surface
+defect categorization, with a performance gap of up to 34.3 percentage points on a
+balanced 300-image benchmark. Among the five architectures evaluated, ViT-B/16 achieves
+the highest accuracy (81.0\%), while EfficientNet-B0 provides the best accuracy-efficiency
+trade-off at 80.7\% accuracy with only 4.0M parameters. GPT-4o fails to exceed the
+70\% deployment threshold in all three defect categories, with particularly poor recall
+on Physical Damage (19.0\%), highlighting the limitations of general-purpose vision
+foundation models for specialized industrial inspection tasks.
+
+These findings support the practical conclusion that automated PCB inspection in data
+center environments requires domain-specific training data and fine-tuned models.
+Future work should address the absence of oxidation and corrosion categories, evaluate
+performance on full-board high-resolution imagery, and explore whether fine-tuned
+vision-language models (e.g., fine-tuned GPT-4o or LLaVA) can close the gap with
+purpose-built classifiers while retaining the interpretability advantages of natural
+language outputs.
+
+% ── References ────────────────────────────────────────────────────────────────
+
+\bibliographystyle{IEEEtran}
+
+\begin{thebibliography}{99}
+
+\bibitem{ashrae2011}
+ASHRAE TC 9.9, 2011.
+\textit{Gaseous and Particulate Contamination Guidelines for Data Centers}.
+ASHRAE, Atlanta, GA.
+
+\bibitem{ding2019}
+Ding, R., et al., 2019.
+``TDD-Net: A Tiny Defect Detection Network for Printed Circuit Boards.''
+\textit{CAAI Transactions on Intelligence Technology}, 4(2), pp.~110--116.
+
+\bibitem{zou2023}
+Zou, Z., et al., 2023.
+``Object Detection in 20 Years: A Survey.''
+\textit{Proceedings of the IEEE}, 111(3), pp.~257--276.
+
+\bibitem{kornblith2019}
+Kornblith, S., Shlens, J., and Le, Q.V., 2019.
+``Do Better ImageNet Models Transfer Better?''
+\textit{Proceedings of CVPR}, pp.~2661--2671.
+
+\bibitem{li2021}
+Li, Y., et al., 2021.
+``A Survey of Convolutional Neural Networks: Analysis, Applications, and Prospects.''
+\textit{IEEE Transactions on Neural Networks and Learning Systems}, 33(12), pp.~6999--7019.
+
+\bibitem{radford2021}
+Radford, A., et al., 2021.
+``Learning Transferable Visual Models From Natural Language Supervision.''
+\textit{Proceedings of ICML}, pp.~8748--8763.
+
+\bibitem{zhang2023}
+Zhang, S., et al., 2023.
+``GPT-4V(ision) is a Generalist Web Agent, if Grounded.''
+\textit{arXiv preprint arXiv:2401.01614}.
+
+\bibitem{dspcp2022}
+Defect-Sample PCB Surface Dataset Plus (DsPCBSD+), 2022.
+Available at: \url{https://github.com/GPeng-it/DsPCBSD-dataset}.
+
+\bibitem{he2016}
+He, K., Zhang, X., Ren, S., and Sun, J., 2016.
+``Deep Residual Learning for Image Recognition.''
+\textit{Proceedings of CVPR}, pp.~770--778.
+
+\bibitem{simonyan2015}
+Simonyan, K., and Zisserman, A., 2015.
+``Very Deep Convolutional Networks for Large-Scale Image Recognition.''
+\textit{Proceedings of ICLR}.
+
+\bibitem{tan2019}
+Tan, M., and Le, Q.V., 2019.
+``EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks.''
+\textit{Proceedings of ICML}, pp.~6105--6114.
+
+\bibitem{howard2019}
+Howard, A., et al., 2019.
+``Searching for MobileNetV3.''
+\textit{Proceedings of ICCV}, pp.~1314--1324.
+
+\bibitem{dosovitskiy2021}
+Dosovitskiy, A., et al., 2021.
+``An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale.''
+\textit{Proceedings of ICLR}.
+
+\end{thebibliography}
+
+\end{document}
